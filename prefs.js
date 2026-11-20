@@ -8,8 +8,6 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-const MODE_VALUES = ['islands', 'connected'];
-
 const clamp = (value, lower, upper) => Math.min(upper, Math.max(lower, value));
 
 function parseColor(spec) {
@@ -80,32 +78,9 @@ export default class IslandBarPreferences extends ExtensionPreferences {
 
         const advancedGroup = new Adw.PreferencesGroup({
             title: _('Advanced'),
-            description: _('Bar height, island spacing, connected seam and maximize behaviour'),
+            description: _('Bar height, island spacing and maximize behaviour'),
         });
         page.add(advancedGroup);
-
-        // Layout: mode.
-        const modeRow = new Adw.ComboRow({
-            title: _('Mode'),
-            subtitle: _('One island per indicator, or one island per bar section'),
-            model: Gtk.StringList.new([
-                _('Islands'),
-                _('Connected islands'),
-            ]),
-        });
-        layoutGroup.add(modeRow);
-
-        const syncModeRow = () => {
-            const index = MODE_VALUES.indexOf(settings.get_string('mode'));
-            modeRow.selected = index >= 0 ? index : 0;
-        };
-        syncModeRow();
-        modeRow.connect('notify::selected', () => {
-            const mode = MODE_VALUES[modeRow.selected];
-            if (mode && settings.get_string('mode') !== mode)
-                settings.set_string('mode', mode);
-        });
-        watch('mode', syncModeRow);
 
         // Layout: outer padding. Adw.SpinRow.value is a double while the keys are
         // integers, so the rows are synchronised explicitly and rounded.
@@ -400,14 +375,6 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             _('Padding between the islands and the bar edges; the indicators shrink with it'),
             0,
             20
-        );
-        addIntSpinRow(
-            advancedGroup,
-            'connected-gap',
-            _('Connected island gap'),
-            _('Space between indicators inside a connected island. Zero fuses the section.'),
-            0,
-            40
         );
 
         const opaqueRow = new Adw.SwitchRow({

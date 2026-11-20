@@ -3,8 +3,8 @@
 A GNOME Shell extension that turns the top bar into floating islands.
 
 Instead of one solid strip across the screen, the bar is drawn as rounded islands
-floating over the wallpaper, with real backdrop blur behind them. Works in two
-modes: one island per indicator, or one connected island per bar section.
+floating over the wallpaper, with real backdrop blur behind them. One island per
+visible indicator.
 
 Requires GNOME Shell 50. Nothing outside the top bar is touched — no dock, dash,
 overview changes, menus, notifications or theme generation.
@@ -26,20 +26,10 @@ make pack        # writes the extension zip into build/androidwg@island-bar.shel
 
 Enable it from Extensions, then open its preferences to adjust the look.
 
-## Modes
-
-- **Islands** — one island per visible indicator. The gap between islands is set
-  by *Island gap*; the indicators themselves move apart, so the island always
-  covers the indicator it backs.
-- **Connected islands** — one island per bar section (left, centre, right). The
-  section is divided into one segment per indicator, separated by the *Connected
-  island gap*. Setting the gap to 0 fuses the section into a single capsule.
-
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
-| Mode | Islands | One island per indicator, or one per bar section |
 | Top / bottom padding | 8 / 8 px | Space between the screen edge and the islands |
 | Horizontal padding | 12 px | Space on both screen sides (symmetric) |
 | Background colour | `#000000` | Base colour of the islands (RGB only) |
@@ -50,8 +40,7 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Indicator opacity | 100 % | Opacity of indicators with their own colour (recording/sharing); lower values let the blur show through |
 | Bar height | 36 px | Height of the bar content, before padding |
 | Island gap | 4 px | Space added between islands in Islands mode |
-| Island inset | 3 px | Padding between each island / indicator and the bar edges |
-| Connected island gap | 4 px | Space between indicators inside a connected island |
+| Island inset | 3 px | Padding between each island and the bar edges |
 | Opaque when maximized | on | Full-width opaque bar while a window is maximized |
 
 All adjustments apply live; the preferences window has no Apply button.

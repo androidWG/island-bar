@@ -23,18 +23,7 @@
       <description>Space between the screen sides and the islands, applied symmetrically.</description>
     </key>
 
-    <!-- Islands / connected islands. -->
-    <key name="mode" type="s">
-      <default>'islands'</default>
-      <choices>
-        <choice value="islands"/>
-        <choice value="connected"/>
-      </choices>
-      <summary>Layout mode</summary>
-      <description>islands: one island per indicator. connected: one island per bar section, with configurable seams between its indicators.</description>
-    </key>
-
-    <!-- Appearance. -->
+    <!-- Islands. -->
     <key name="background-color" type="s">
       <default>'#000000'</default>
       <summary>Island background colour</summary>
@@ -98,12 +87,6 @@
       <range min="0" max="20"/>
       <summary>Island inset</summary>
       <description>Space between the island and the edges of the bar content.</description>
-    </key>
-    <key name="connected-gap" type="i">
-      <default>4</default>
-      <range min="0" max="40"/>
-      <summary>Connected island gap</summary>
-      <description>Space between indicators inside a connected island. Zero fuses the section into a single island.</description>
     </key>
   </schema>
 </schemalist>

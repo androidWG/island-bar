@@ -17,8 +17,8 @@ import {Maximized} from './lib/maximized.js';
 import {Bms} from './lib/bms.js';
 
 const STYLE_KEYS = [
-    'mode', 'background-color', 'background-opacity', 'blur-enabled', 'blur-size',
-    'grain-amount', 'island-gap', 'island-inset', 'connected-gap',
+    'background-color', 'background-opacity', 'blur-enabled', 'blur-size',
+    'grain-amount', 'island-gap', 'island-inset',
 ];
 const BAR_KEYS = ['padding-top', 'padding-bottom', 'padding-horizontal', 'bar-height', 'indicator-opacity'];
 

@@ -258,7 +258,6 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `padding-top` | i | 8 | 0–40 | slider, px |
 | `padding-bottom` | i | 8 | 0–40 | slider, px |
 | `padding-horizontal` | i | 12 | 0–60 | slider, px (symmetric, both sides) |
-| `mode` | s | `islands` | `islands`, `connected` | combo |
 | `background-color` | s | `#000000` | — | colour picker (RGB only) |
 | `background-opacity` | d | 0.25 | 0.0–1.0 | slider (island opacity) |
 | `blur-enabled` | b | true | — | switch |
@@ -269,7 +268,6 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `bar-height` | i | 36 | 24–64 | spin (Advanced) |
 | `island-gap` | i | 4 | 0–40 | spin (Advanced) |
 | `island-inset` | i | 3 | 0–20 | spin (Advanced) |
-| `connected-gap` | i | 4 | 0–40 | spin (Advanced) |
 
 `island-inset` pads the indicators themselves inside the bar (top, bottom and the outer ends of
 each section), so the capsule stays flush with the indicator it backs; it is user-facing under
@@ -278,14 +276,10 @@ Advanced, per review.
 `padding-horizontal` is symmetric (reviewed): equal breathing room on both sides of a full-width
 bar, one slider.
 
-`connected-gap` is the seam between indicators **inside** a connected section (reviewed): 0 =
-fused single capsule drawn as one actor (no per-segment seam from the per-actor blur and grain),
->0 = separated segments with wallpaper showing between them.
-
-Prefs page (`prefs.js`, libadwaita): a "Layout" group (mode, padding sliders), an "Appearance"
+Prefs page (`prefs.js`, libadwaita): a "Layout" group (padding sliders), an "Appearance"
 group (RGB colour picker, background opacity, indicator opacity), a "Blur" group (switch +
 sliders, insensitive when off), and an "Advanced" group (bar height, island gap, island inset,
-connected gap, opaque when maximized) plus the BMS note. All Advanced keys are normal
+opaque when maximized) plus the BMS note. All Advanced keys are normal
 user-facing settings, not hidden. Changes apply live (settings `changed::` handlers, no apply
 button).
 
