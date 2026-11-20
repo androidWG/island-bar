@@ -458,6 +458,18 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             Gio.SettingsBindFlags.DEFAULT
         );
 
+        const animateRow = new Adw.SwitchRow({
+            title: _('Animate when maximizing'),
+            subtitle: _('Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. The islands are recomputed every frame, which costs more with blur enabled.'),
+        });
+        advancedGroup.add(animateRow);
+        settings.bind(
+            'animate-maximized',
+            animateRow,
+            'active',
+            Gio.SettingsBindFlags.DEFAULT
+        );
+
         const bmsRow = new Adw.ActionRow({
             title: _('Blur my Shell'),
             subtitle: _("Island Bar hides Blur my Shell's full-width panel blur while it is active; popup, dash and overview blurs are untouched."),
