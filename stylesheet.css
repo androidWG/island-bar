@@ -1,0 +1,6 @@
+/*
+ * island-bar installs a runtime-generated stylesheet from lib/bar.js so the
+ * panel height and padding stay in sync with settings and the stage scale.
+ * This file is intentionally empty: GNOME Shell auto-loads it, and keeping it
+ * free of rules avoids double-styling #panel.
+ */

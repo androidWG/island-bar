@@ -1,0 +1,9 @@
+{
+  "uuid": "androidwg@island-bar",
+  "name": "Island Bar",
+  "description": "Turns the top bar into floating islands: configurable padding, islands or connected sections, background colour, rounded backdrop blur with tint and grain, and an opaque bar while a window is maximized.",
+  "shell-version": [
+    "50"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.island-bar"
+}
