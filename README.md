@@ -39,8 +39,8 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Grain amount | 10 % | Noise texture over the islands |
 | Indicator opacity | 100 % | Opacity of indicators with their own colour (recording/sharing); lower values let the blur show through |
 | Border | off | Draw a 1px border around each island |
-| Border colour | `#e0e0e0` | Colour of the island border |
-| Border opacity | 100 % | Opacity of the island border |
+| Border colour | `#ffffff` | Colour of the island border |
+| Border opacity | 25 % | Opacity of the island border |
 | Bar height | 36 px | Height of the bar content, before padding |
 | Island gap | 4 px | Space added between islands in Islands mode |
 | Island inset | 3 px | Padding between each island and the bar edges |
