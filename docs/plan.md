@@ -283,7 +283,8 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `border-color` | s | `#ffffff` | — | colour picker (RGB only) |
 | `border-opacity` | d | 0.2 | 0.0–1.0 | slider |
 | `opaque-when-maximized` | b | true | — | switch |
-| `animate-maximized` | b | true | — | switch (Advanced; ease the padding on maximize) |
+| `padding-maximized` | b | true | — | switch (Advanced; keep the padding while maximized) |
+| `animate-maximized` | b | false | — | switch (Advanced; ease the padding on maximize) |
 | `bar-height` | i | 36 | 24–64 | spin (Advanced) |
 | `island-gap` | i | 4 | 0–40 | spin (Advanced) |
 | `island-inset` | i | 3 | 0–20 | spin (Advanced) |

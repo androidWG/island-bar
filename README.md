@@ -46,15 +46,17 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Island gap | 4 px | Space added between islands in Islands mode |
 | Island inset | 3 px | Padding between each island and the bar edges |
 | Opaque when maximized | on | Full-width opaque bar while a window is maximized |
-| Animate when maximizing | on | Ease the bar padding on maximize/restore so the indicators rise and lower instead of jumping |
+| Keep padding while maximized | on | Keep the Layout padding while maximized instead of collapsing it (disables the animation below) |
+| Animate when maximizing | off | Ease the bar padding on maximize/restore so the indicators rise and lower instead of jumping |
 
 All adjustments apply live; the preferences window has no Apply button.
 
 When a window on the primary monitor is maximized, the islands fade out and an
-opaque full-width bar takes their place, with the outer padding collapsed so it
-sits flush against the screen edges. With *Animate when maximizing* enabled the
-padding is eased rather than snapped, so the indicators rise and lower with the
-bar; that ease recomputes the islands every frame, which costs more with blur on.
+opaque full-width bar takes their place. By default the outer padding is kept;
+with *Keep padding while maximized* off it is collapsed so the bar sits flush
+against the screen edges, and *Animate when maximizing* eases that change so the
+indicators rise and lower with the bar (that ease recomputes the islands every
+frame, which costs more with blur on).
 
 ## Blur my Shell
 

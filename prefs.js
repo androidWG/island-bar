@@ -458,9 +458,21 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             Gio.SettingsBindFlags.DEFAULT
         );
 
+        const paddingRow = new Adw.SwitchRow({
+            title: _('Keep padding while maximized'),
+            subtitle: _('Keep the padding from the Layout section while maximized, instead of removing it for a more compact bar'),
+        });
+        advancedGroup.add(paddingRow);
+        settings.bind(
+            'padding-maximized',
+            paddingRow,
+            'active',
+            Gio.SettingsBindFlags.DEFAULT
+        );
+
         const animateRow = new Adw.SwitchRow({
             title: _('Animate when maximizing'),
-            subtitle: _('Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. The islands are recomputed every frame, which costs more with blur enabled.'),
+            subtitle: _('Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. More visible with bigger padding. The islands are recomputed every frame, which costs more with blur enabled.'),
         });
         advancedGroup.add(animateRow);
         settings.bind(
@@ -469,6 +481,13 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             'active',
             Gio.SettingsBindFlags.DEFAULT
         );
+
+        // Keeping the padding means there is no padding change to animate.
+        const updateAnimateRow = () => {
+            animateRow.sensitive = !settings.get_boolean('padding-maximized');
+        };
+        updateAnimateRow();
+        watch('padding-maximized', updateAnimateRow);
 
         const bmsRow = new Adw.ActionRow({
             title: _('Blur my Shell'),

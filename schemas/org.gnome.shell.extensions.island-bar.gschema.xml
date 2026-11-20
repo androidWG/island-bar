@@ -89,10 +89,15 @@
       <summary>Opaque when maximized</summary>
       <description>Replaces the islands with a full-width opaque bar while a window is maximized.</description>
     </key>
-    <key name="animate-maximized" type="b">
+    <key name="padding-maximized" type="b">
       <default>true</default>
+      <summary>Keep padding while maximized</summary>
+      <description>When maximizing, keep the padding set in the Layout section instead of removing it for a more compact top bar.</description>
+    </key>
+    <key name="animate-maximized" type="b">
+      <default>false</default>
       <summary>Animate when maximizing</summary>
-      <description>Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. While the ease runs the islands are recomputed every frame, which costs more with blur enabled.</description>
+      <description>Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. More visible with bigger padding. NOTE: This means the islands are recomputed every frame, which costs more with blur enabled.</description>
     </key>
 
     <!-- Advanced. -->

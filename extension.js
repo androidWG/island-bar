@@ -22,7 +22,7 @@ const STYLE_KEYS = [
 ];
 const BAR_KEYS = [
     'padding-top', 'padding-bottom', 'padding-horizontal', 'bar-height',
-    'indicator-opacity', 'indicator-border-enabled',
+    'indicator-opacity', 'indicator-border-enabled', 'padding-maximized',
 ];
 
 export default class IslandBarExtension extends Extension {
