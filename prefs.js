@@ -151,7 +151,8 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             return row;
         };
 
-        // Doubles in [0, 1] are shown as whole percentages: row = setting × 100.
+        // Doubles in [0, 1] are shown as whole percentages on a slider with
+        // notches at quarter marks (25, 50, 75 %).
         const addPercentSpinRow = (group, key, title, subtitle) => {
             const adjustment = new Gtk.Adjustment({
                 lower: 0,
@@ -160,23 +161,32 @@ export default class IslandBarPreferences extends ExtensionPreferences {
                 page_increment: 10,
                 value: clamp(Math.round(settings.get_double(key) * 100), 0, 100),
             });
-            const row = new Adw.SpinRow({title, subtitle, adjustment});
-            row.digits = 0;
+            const scale = new Gtk.Scale({adjustment, hexpand: true, round_digits: 0});
+            scale.draw_value = false;
+            // Give the slider a wide track so it spans about half the window;
+            // ActionRow suffix widgets otherwise collapse to their natural width.
+            scale.width_request = 180;
 
             const suffix = new Gtk.Label({label: '%'});
             suffix.add_css_class('dim-label');
             suffix.valign = Gtk.Align.CENTER;
+
+            const row = new Adw.ActionRow({title, subtitle});
+            row.add_suffix(scale);
             row.add_suffix(suffix);
 
+            for (const value of [25, 50, 75])
+                scale.add_mark(value, Gtk.PositionType.BOTTOM, null);
+
             let syncing = false;
-            row.connect('notify::value', () => {
+            scale.connect('value-changed', () => {
                 if (syncing)
                     return;
 
-                const percent = clamp(Math.round(row.value), 0, 100);
-                if (row.value !== percent) {
+                const percent = clamp(Math.round(scale.get_value()), 0, 100);
+                if (scale.get_value() !== percent) {
                     syncing = true;
-                    row.value = percent;
+                    scale.set_value(percent);
                     syncing = false;
                 }
 
@@ -186,11 +196,11 @@ export default class IslandBarPreferences extends ExtensionPreferences {
 
             const syncRow = () => {
                 const percent = clamp(Math.round(settings.get_double(key) * 100), 0, 100);
-                if (row.value === percent)
+                if (scale.get_value() === percent)
                     return;
 
                 syncing = true;
-                row.value = percent;
+                scale.set_value(percent);
                 syncing = false;
             };
             watch(key, syncRow);
