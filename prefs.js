@@ -184,6 +184,100 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             return row;
         };
 
+        // Colour rows store a CSS string; opacity is always a separate setting, so
+        // the picker writes the colour back fully opaque. Uses Gtk.ColorDialogButton
+        // on GTK 4.10+, and a raw CSS entry fallback on older runtimes.
+        const addColorRow = (group, key, title, subtitle, dialogTitle, tooltip) => {
+            const row = new Adw.ActionRow({title, subtitle});
+            group.add(row);
+
+            const readStoredColor = () => {
+                const stored = parseColor(settings.get_string(key));
+                if (stored) {
+                    stored.alpha = 1;
+                    return stored;
+                }
+
+                // An invalid external value should not make the picker black.
+                const fallback = parseColor(
+                    settings.get_default_value(key).get_string()
+                );
+                return fallback ?? new Gdk.RGBA();
+            };
+
+            if (Gtk.ColorDialogButton && Gtk.ColorDialog) {
+                const dialog = new Gtk.ColorDialog({
+                    title: dialogTitle,
+                    modal: true,
+                    with_alpha: false,
+                });
+                const button = new Gtk.ColorDialogButton({
+                    dialog,
+                    valign: Gtk.Align.CENTER,
+                    tooltip_text: tooltip,
+                });
+
+                button.rgba = readStoredColor();
+
+                let syncing = false;
+                button.connect('notify::rgba', () => {
+                    if (syncing)
+                        return;
+
+                    const value = formatColor(button.rgba);
+                    if (settings.get_string(key) !== value)
+                        settings.set_string(key, value);
+                });
+
+                watch(key, () => {
+                    syncing = true;
+                    button.rgba = readStoredColor();
+                    syncing = false;
+                });
+
+                row.add_suffix(button);
+            } else {
+                // Gtk.ColorDialogButton is GTK 4.10+. Keep the raw CSS string editable
+                // on older runtimes, and only write it once it parses.
+                const entry = new Gtk.Entry({
+                    text: settings.get_string(key),
+                    valign: Gtk.Align.CENTER,
+                    tooltip_text: _('CSS colour, for example #rrggbb or rgba(r,g,b,a)'),
+                });
+
+                let syncing = false;
+                entry.connect('changed', () => {
+                    if (syncing)
+                        return;
+
+                    const rgba = parseColor(entry.text.trim());
+                    if (!rgba) {
+                        entry.add_css_class('error');
+                        return;
+                    }
+
+                    entry.remove_css_class('error');
+                    const value = formatColor(rgba);
+                    if (settings.get_string(key) !== value)
+                        settings.set_string(key, value);
+                });
+
+                watch(key, () => {
+                    if (entry.has_focus)
+                        return;
+
+                    syncing = true;
+                    entry.text = settings.get_string(key);
+                    entry.remove_css_class('error');
+                    syncing = false;
+                });
+
+                row.add_suffix(entry);
+            }
+
+            return row;
+        };
+
         addIntSpinRow(
             layoutGroup,
             'padding-top',
@@ -210,97 +304,14 @@ export default class IslandBarPreferences extends ExtensionPreferences {
         );
 
         // Appearance: background colour.
-        const colorRow = new Adw.ActionRow({
-            title: _('Background colour'),
-            subtitle: _('Base colour of the islands; opacity is set below'),
-        });
-        appearanceGroup.add(colorRow);
-
-        const readStoredColor = () => {
-            const stored = parseColor(settings.get_string('background-color'));
-            if (stored) {
-                stored.alpha = 1;
-                return stored;
-            }
-
-            // An invalid external value should not make the picker black.
-            const fallback = parseColor(
-                settings.get_default_value('background-color').get_string()
-            );
-            return fallback ?? new Gdk.RGBA();
-        };
-
-        if (Gtk.ColorDialogButton && Gtk.ColorDialog) {
-            const dialog = new Gtk.ColorDialog({
-                title: _('Choose island colour'),
-                modal: true,
-                with_alpha: false,
-            });
-            const button = new Gtk.ColorDialogButton({
-                dialog,
-                valign: Gtk.Align.CENTER,
-                tooltip_text: _('Choose the island background colour'),
-            });
-
-            button.rgba = readStoredColor();
-
-            let syncing = false;
-            button.connect('notify::rgba', () => {
-                if (syncing)
-                    return;
-
-                const value = formatColor(button.rgba);
-                if (settings.get_string('background-color') !== value)
-                    settings.set_string('background-color', value);
-            });
-
-            const syncRow = () => {
-                syncing = true;
-                button.rgba = readStoredColor();
-                syncing = false;
-            };
-            watch('background-color', syncRow);
-
-            colorRow.add_suffix(button);
-        } else {
-            // Gtk.ColorDialogButton is GTK 4.10+. Keep the raw CSS string editable
-            // on older runtimes, and only write it once it parses.
-            const entry = new Gtk.Entry({
-                text: settings.get_string('background-color'),
-                valign: Gtk.Align.CENTER,
-                tooltip_text: _('CSS colour, for example #rrggbb or rgba(r,g,b,a)'),
-            });
-
-            let syncing = false;
-            entry.connect('changed', () => {
-                if (syncing)
-                    return;
-
-                const rgba = parseColor(entry.text.trim());
-                if (!rgba) {
-                    entry.add_css_class('error');
-                    return;
-                }
-
-                entry.remove_css_class('error');
-                const value = formatColor(rgba);
-                if (settings.get_string('background-color') !== value)
-                    settings.set_string('background-color', value);
-            });
-
-            const syncRow = () => {
-                if (entry.has_focus)
-                    return;
-
-                syncing = true;
-                entry.text = settings.get_string('background-color');
-                entry.remove_css_class('error');
-                syncing = false;
-            };
-            watch('background-color', syncRow);
-
-            colorRow.add_suffix(entry);
-        }
+        addColorRow(
+            appearanceGroup,
+            'background-color',
+            _('Background colour'),
+            _('Base colour of the islands; opacity is set below'),
+            _('Choose island colour'),
+            _('Choose the island background colour')
+        );
 
         // Opacity of the island background (previously mixed into the colour).
         addPercentSpinRow(
@@ -318,23 +329,34 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             _('Opacity of indicators with their own colour (screen recording and sharing). 100% keeps the stock colours.')
         );
 
-        // Border in the system accent colour, 1px, with an opacity slider.
+        // Border: switch plus colour and opacity rows, enabled by the switch.
         const borderSwitch = new Adw.SwitchRow({
             title: _('Border'),
-            subtitle: _('Draw a 1px border around each island in the system accent colour'),
+            subtitle: _('Draw a 1px border around each island'),
         });
         appearanceGroup.add(borderSwitch);
         settings.bind('border-enabled', borderSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const borderColorRow = addColorRow(
+            appearanceGroup,
+            'border-color',
+            _('Border colour'),
+            _('Colour of the island border; opacity is set below'),
+            _('Choose border colour'),
+            _('Choose the island border colour')
+        );
 
         const borderOpacityRow = addPercentSpinRow(
             appearanceGroup,
             'border-opacity',
             _('Border opacity'),
-            _('Opacity of the island border')
+            _('Opacity of the island border, in percent')
         );
 
         const updateBorderRows = () => {
-            borderOpacityRow.sensitive = settings.get_boolean('border-enabled');
+            const enabled = settings.get_boolean('border-enabled');
+            borderColorRow.sensitive = enabled;
+            borderOpacityRow.sensitive = enabled;
         };
         updateBorderRows();
         watch('border-enabled', updateBorderRows);

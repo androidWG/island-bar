@@ -18,7 +18,7 @@ import {Bms} from './lib/bms.js';
 
 const STYLE_KEYS = [
     'background-color', 'background-opacity', 'blur-enabled', 'blur-size',
-    'grain-amount', 'island-gap', 'island-inset', 'border-enabled', 'border-opacity',
+    'grain-amount', 'island-gap', 'island-inset', 'border-enabled', 'border-color', 'border-opacity',
 ];
 const BAR_KEYS = ['padding-top', 'padding-bottom', 'padding-horizontal', 'bar-height', 'indicator-opacity'];
 

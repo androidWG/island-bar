@@ -44,13 +44,18 @@
     <key name="border-enabled" type="b">
       <default>false</default>
       <summary>Island border</summary>
-      <description>Draw a 1px border around each island in the system accent colour.</description>
+      <description>Draw a 1px border around each island.</description>
+    </key>
+    <key name="border-color" type="s">
+      <default>'#e0e0e0'</default>
+      <summary>Border colour</summary>
+      <description>Base RGB colour of the island border. Opacity is set by border-opacity.</description>
     </key>
     <key name="border-opacity" type="d">
       <default>1.0</default>
       <range min="0.0" max="1.0"/>
       <summary>Border opacity</summary>
-      <description>Opacity of the island border, applied to the system accent colour.</description>
+      <description>Opacity of the island border.</description>
     </key>
 
     <!-- Blur. -->

@@ -265,6 +265,7 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `grain-amount` | d | 0.10 | 0.0–1.0 | slider |
 | `indicator-opacity` | d | 1.0 | 0.0–1.0 | slider (forced opacity for self-coloured indicators) |
 | `border-enabled` | b | false | — | switch |
+| `border-color` | s | `#e0e0e0` | — | colour picker (RGB only) |
 | `border-opacity` | d | 1.0 | 0.0–1.0 | slider |
 | `opaque-when-maximized` | b | true | — | switch |
 | `bar-height` | i | 36 | 24–64 | spin (Advanced) |
