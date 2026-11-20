@@ -161,11 +161,12 @@ geometry sync, which is bounded and same-frame (below).
   `.panel-button.clock-display` and re-paints its hover/checked highlight on the inner
   `.clock` label instead. That label is narrower than the button the capsule covers (the button
   keeps `-natural-hpadding: 12px`), so the highlight looked padded inside the island. We clear the
-  label and paint the button itself at the theme's own alphas (0.17 / 0.28 / 0.32 white). The paint
-  goes on `background-color`, not `box-shadow`: the theme's `background: none` and `border: none`
-  on that button leave it with no box, and St silently drops a button's own box-shadow then — which
-  is why the stock highlight lives on the label in the first place. A background colour still fills
-  the button, rounded by its `border-radius`.
+  label and reproduce the stock highlight on the button itself at the theme's own alphas
+  (0.17 / 0.28 / 0.32 white), keeping it an inset `box-shadow` and restoring the stock 3px
+  transparent border. Both are needed: St only takes the cairo prerender path for an inset shadow
+  when the node has a border or a non-transparent background colour, so with the theme's
+  `border: none` the shadow is dropped; and a highlight that stops at the padding box is what
+  leaves the rim the capsule shows through.
 - In the overview the capsules are hidden and the stock bar shows, so all of the above overrides
   are dropped and the theme's own look returns unchanged.
 
