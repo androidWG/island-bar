@@ -41,6 +41,8 @@ export default class IslandBarExtension extends Extension {
         this._theme = null;
         this._scaleId = 0;
         this._monitorsId = 0;
+        this._overviewShowingId = 0;
+        this._overviewHiddenId = 0;
     }
 
     async enable() {
@@ -110,6 +112,12 @@ export default class IslandBarExtension extends Extension {
                 this._frame?.queue();
             });
 
+            this._bar.setOverviewHidden(Main.overview.visible);
+            this._overviewShowingId = Main.overview.connect('showing',
+                () => this._bar?.setOverviewHidden(true));
+            this._overviewHiddenId = Main.overview.connect('hidden',
+                () => this._bar?.setOverviewHidden(false));
+
             this._frame.queue();
         } catch (e) {
             console.error(`island-bar: enable failed: ${e}\n${e.stack ?? ''}`);
@@ -146,6 +154,15 @@ export default class IslandBarExtension extends Extension {
                 Main.layoutManager.disconnect(this._monitorsId);
         });
         this._monitorsId = 0;
+
+        safe('overview signals', () => {
+            if (this._overviewShowingId)
+                Main.overview.disconnect(this._overviewShowingId);
+            if (this._overviewHiddenId)
+                Main.overview.disconnect(this._overviewHiddenId);
+        });
+        this._overviewShowingId = 0;
+        this._overviewHiddenId = 0;
 
         safe('bms', () => this._bms?.destroy());
         this._bms = null;

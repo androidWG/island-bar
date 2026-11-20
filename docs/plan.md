@@ -157,6 +157,13 @@ geometry sync, which is bounded and same-frame (below).
   shadow it stops at the padding box, leaving the stock 3px transparent border to show the island
   as a dark ring; `indicator-border-enabled` (default on) sets `border-color` to the same shade,
   including the hover/checked shades, so the ring is gone at any opacity.
+- The clock is the one exception, because the theme sets `box-shadow: none !important` on
+  `.panel-button.clock-display` and re-paints its hover/checked highlight on the inner
+  `.clock` label instead. That label is narrower than the button the capsule covers (the button
+  keeps `-natural-hpadding: 12px`), so the highlight looked padded inside the island. We clear the
+  label and paint the button itself at the theme's own alphas (0.17 / 0.28 / 0.32 white).
+- In the overview the capsules are hidden and the stock bar shows, so all of the above overrides
+  are dropped and the theme's own look returns unchanged.
 
 ### 3.5 Blur
 
@@ -269,7 +276,7 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `indicator-opacity` | d | 1.0 | 0.0–1.0 | slider (forced opacity for self-coloured indicators) |
 | `border-enabled` | b | false | — | switch |
 | `border-color` | s | `#ffffff` | — | colour picker (RGB only) |
-| `border-opacity` | d | 0.25 | 0.0–1.0 | slider |
+| `border-opacity` | d | 0.2 | 0.0–1.0 | slider |
 | `opaque-when-maximized` | b | true | — | switch |
 | `bar-height` | i | 36 | 24–64 | spin (Advanced) |
 | `island-gap` | i | 4 | 0–40 | spin (Advanced) |

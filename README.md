@@ -41,7 +41,7 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Hide indicator ring | on | Fill the transparent border of coloured indicators so the island does not show through as a ring |
 | Border | off | Draw a 1px border around each island |
 | Border colour | `#ffffff` | Colour of the island border |
-| Border opacity | 25 % | Opacity of the island border |
+| Border opacity | 20 % | Opacity of the island border |
 | Bar height | 36 px | Height of the bar content, before padding |
 | Island gap | 4 px | Space added between islands in Islands mode |
 | Island inset | 3 px | Padding between each island and the bar edges |
