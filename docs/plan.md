@@ -264,6 +264,8 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `blur-size` | i | 12 | 0–100 | slider |
 | `grain-amount` | d | 0.10 | 0.0–1.0 | slider |
 | `indicator-opacity` | d | 1.0 | 0.0–1.0 | slider (forced opacity for self-coloured indicators) |
+| `border-enabled` | b | false | — | switch |
+| `border-opacity` | d | 1.0 | 0.0–1.0 | slider |
 | `opaque-when-maximized` | b | true | — | switch |
 | `bar-height` | i | 36 | 24–64 | spin (Advanced) |
 | `island-gap` | i | 4 | 0–40 | spin (Advanced) |
@@ -277,7 +279,8 @@ Advanced, per review.
 bar, one slider.
 
 Prefs page (`prefs.js`, libadwaita): a "Layout" group (padding sliders), an "Appearance"
-group (RGB colour picker, background opacity, indicator opacity), a "Blur" group (switch +
+group (RGB colour picker, background opacity, indicator opacity, border switch +
+opacity slider), a "Blur" group (switch +
 sliders, insensitive when off), and an "Advanced" group (bar height, island gap, island inset,
 opaque when maximized) plus the BMS note. All Advanced keys are normal
 user-facing settings, not hidden. Changes apply live (settings `changed::` handlers, no apply

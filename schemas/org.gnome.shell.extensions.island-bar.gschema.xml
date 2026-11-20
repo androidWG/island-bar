@@ -41,6 +41,17 @@
       <summary>Indicator opacity</summary>
       <description>Opacity forced on indicators that paint their own background (screen recording and screen sharing), so the blur shows through. 100% keeps the stock colours.</description>
     </key>
+    <key name="border-enabled" type="b">
+      <default>false</default>
+      <summary>Island border</summary>
+      <description>Draw a 1px border around each island in the system accent colour.</description>
+    </key>
+    <key name="border-opacity" type="d">
+      <default>1.0</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Border opacity</summary>
+      <description>Opacity of the island border, applied to the system accent colour.</description>
+    </key>
 
     <!-- Blur. -->
     <key name="blur-enabled" type="b">

@@ -318,6 +318,27 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             _('Opacity of indicators with their own colour (screen recording and sharing). 100% keeps the stock colours.')
         );
 
+        // Border in the system accent colour, 1px, with an opacity slider.
+        const borderSwitch = new Adw.SwitchRow({
+            title: _('Border'),
+            subtitle: _('Draw a 1px border around each island in the system accent colour'),
+        });
+        appearanceGroup.add(borderSwitch);
+        settings.bind('border-enabled', borderSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const borderOpacityRow = addPercentSpinRow(
+            appearanceGroup,
+            'border-opacity',
+            _('Border opacity'),
+            _('Opacity of the island border')
+        );
+
+        const updateBorderRows = () => {
+            borderOpacityRow.sensitive = settings.get_boolean('border-enabled');
+        };
+        updateBorderRows();
+        watch('border-enabled', updateBorderRows);
+
         // Blur: switch and dependent rows.
         const blurSwitch = new Adw.SwitchRow({
             title: _('Blur behind the islands'),
