@@ -133,7 +133,9 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             const toSlider = mapping.toSlider ?? (percent => percent);
             const fromSlider = mapping.fromSlider ?? (position => position);
             const marks = mapping.marks ?? [25, 50, 75];
-            const markLabel = mapping.markLabel ?? (() => null);
+            // Mark labels go through Pango markup, so the notches can be
+            // labelled in a smaller size than the row text.
+            const markLabel = mark => `<small>${mark}%</small>`;
 
             const adjustment = new Gtk.Adjustment({
                 lower: 0,
@@ -407,7 +409,6 @@ export default class IslandBarPreferences extends ExtensionPreferences {
                 toSlider: percent => 100 * (percent / 100) ** (1 / 3),
                 fromSlider: position => 100 * (position / 100) ** 3,
                 marks: [1, 5, 25, 100],
-                markLabel: mark => `${mark}%`,
             }
         );
 
