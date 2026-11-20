@@ -337,6 +337,15 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             _('Opacity of indicators with their own colour (screen recording and sharing). 100% keeps the stock colours.')
         );
 
+        // The same indicators leave a dark ring in their transparent stock border.
+        const indicatorBorderSwitch = new Adw.SwitchRow({
+            title: _('Hide indicator ring'),
+            subtitle: _('Fill the transparent border of the coloured indicators so the island does not show through as a ring'),
+        });
+        appearanceGroup.add(indicatorBorderSwitch);
+        settings.bind('indicator-border-enabled', indicatorBorderSwitch, 'active',
+            Gio.SettingsBindFlags.DEFAULT);
+
         // Border: switch plus colour and opacity rows, enabled by the switch.
         const borderSwitch = new Adw.SwitchRow({
             title: _('Border'),

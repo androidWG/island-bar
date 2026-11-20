@@ -41,6 +41,11 @@
       <summary>Indicator opacity</summary>
       <description>Opacity forced on indicators that paint their own background (screen recording and screen sharing), so the blur shows through. 100% keeps the stock colours.</description>
     </key>
+    <key name="indicator-border-enabled" type="b">
+      <default>true</default>
+      <summary>Hide the ring around coloured indicators</summary>
+      <description>Screen recording and screen sharing indicators paint their own pill inside a transparent 3px border, which shows the island behind as a dark ring. Filling that border with the pill colour removes the ring.</description>
+    </key>
     <key name="border-enabled" type="b">
       <default>false</default>
       <summary>Island border</summary>

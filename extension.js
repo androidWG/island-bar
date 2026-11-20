@@ -20,7 +20,10 @@ const STYLE_KEYS = [
     'background-color', 'background-opacity', 'blur-enabled', 'blur-size',
     'grain-amount', 'island-gap', 'island-inset', 'border-enabled', 'border-color', 'border-opacity',
 ];
-const BAR_KEYS = ['padding-top', 'padding-bottom', 'padding-horizontal', 'bar-height', 'indicator-opacity'];
+const BAR_KEYS = [
+    'padding-top', 'padding-bottom', 'padding-horizontal', 'bar-height',
+    'indicator-opacity', 'indicator-border-enabled',
+];
 
 export default class IslandBarExtension extends Extension {
     constructor(metadata) {

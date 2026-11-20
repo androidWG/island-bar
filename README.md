@@ -38,6 +38,7 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Blur size | 12 | Blur strength |
 | Grain amount | 10 % | Noise texture over the islands, on a logarithmic slider |
 | Indicator opacity | 100 % | Opacity of indicators with their own colour (recording/sharing); lower values let the blur show through |
+| Hide indicator ring | on | Fill the transparent border of coloured indicators so the island does not show through as a ring |
 | Border | off | Draw a 1px border around each island |
 | Border colour | `#ffffff` | Colour of the island border |
 | Border opacity | 25 % | Opacity of the island border |

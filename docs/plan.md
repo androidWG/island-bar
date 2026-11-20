@@ -153,8 +153,10 @@ geometry sync, which is bounded and same-frame (below).
   `.panel-button` alone: the theme paints the recording/sharing indicators as
   `box-shadow: inset 0 0 0 100px <colour>`, so clearing button shadows would erase those
   colours. `indicator-opacity` (< 100 %) additionally re-paints those two indicators at the
-  same theme colours with lower alpha, so the blur shows through; at 100 % the rule is not
-  emitted and the stock look (including hover) is untouched.
+  same theme colours with lower alpha, so the blur shows through. Because the fill is an inset
+  shadow it stops at the padding box, leaving the stock 3px transparent border to show the island
+  as a dark ring; `indicator-border-enabled` (default on) sets `border-color` to the same shade,
+  including the hover/checked shades, so the ring is gone at any opacity.
 
 ### 3.5 Blur
 
@@ -263,6 +265,7 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `blur-enabled` | b | true | — | switch |
 | `blur-size` | i | 12 | 0–100 | slider |
 | `grain-amount` | d | 0.10 | 0.0–1.0 | slider |
+| `indicator-border-enabled` | b | true | — | switch (fill the stock transparent border of self-coloured indicators) |
 | `indicator-opacity` | d | 1.0 | 0.0–1.0 | slider (forced opacity for self-coloured indicators) |
 | `border-enabled` | b | false | — | switch |
 | `border-color` | s | `#ffffff` | — | colour picker (RGB only) |
