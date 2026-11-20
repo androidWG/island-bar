@@ -75,6 +75,12 @@
       <summary>Blur size</summary>
       <description>Intensity of the blur.</description>
     </key>
+    <key name="blur-brightness" type="d">
+      <default>0.6</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Blur brightness</summary>
+      <description>Brightness of the blurred backdrop, as a fraction. 100% leaves it unchanged, lower values darken the blur behind the islands.</description>
+    </key>
     
     <key name="grain-amount" type="d">
       <default>0.10</default>

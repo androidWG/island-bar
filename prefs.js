@@ -397,6 +397,13 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             100
         );
 
+        const blurBrightnessRow = addPercentSpinRow(
+            blurGroup,
+            'blur-brightness',
+            _('Blur brightness'),
+            _('Brightness of the blurred backdrop, in percent. 100% leaves it unchanged; lower values darken the blur.')
+        );
+
         // grain-amount is a double in [0, 1], shown as a percentage on a
         // logarithmic slider: most of the travel covers 0-5 %, where the noise
         // change is clearly visible, while the top of the range stays coarse.
@@ -414,7 +421,7 @@ export default class IslandBarPreferences extends ExtensionPreferences {
 
         const updateBlurRows = () => {
             const enabled = settings.get_boolean('blur-enabled');
-            for (const row of [blurSizeRow, grainRow])
+            for (const row of [blurSizeRow, blurBrightnessRow, grainRow])
                 row.sensitive = enabled;
         };
         updateBlurRows();
@@ -472,7 +479,7 @@ export default class IslandBarPreferences extends ExtensionPreferences {
 
         const animateRow = new Adw.SwitchRow({
             title: _('Animate when maximizing'),
-            subtitle: _('Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. More visible with bigger padding. The islands are recomputed every frame, which costs more with blur enabled.'),
+            subtitle: _('Ease the bar padding when a window is maximized or restored, so the indicators rise and lower instead of jumping. More visible with bigger padding. NOTE: This means the islands are recomputed every frame, which costs more with blur enabled.'),
         });
         advancedGroup.add(animateRow);
         settings.bind(

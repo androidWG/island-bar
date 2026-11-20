@@ -276,6 +276,7 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `background-opacity` | d | 0.25 | 0.0–1.0 | slider (island opacity) |
 | `blur-enabled` | b | true | — | switch |
 | `blur-size` | i | 12 | 0–100 | slider |
+| `blur-brightness` | d | 0.6 | 0.0–1.0 | percent slider (100% = unchanged) |
 | `grain-amount` | d | 0.10 | 0.0–1.0 | slider |
 | `indicator-border-enabled` | b | true | — | switch (fill the stock transparent border of self-coloured indicators) |
 | `indicator-opacity` | d | 1.0 | 0.0–1.0 | slider (forced opacity for self-coloured indicators) |
