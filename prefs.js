@@ -126,15 +126,21 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             return row;
         };
 
-        // Doubles in [0, 1] are shown as whole percentages on a slider with
-        // notches at quarter marks (25, 50, 75 %).
-        const addPercentSpinRow = (group, key, title, subtitle) => {
+        // Doubles in [0, 1] are shown as whole percentages on a slider.
+        // `mapping` converts between a linear 0-100 slider position and the
+        // percentage it stands for, for non-linear (logarithmic) controls.
+        const addPercentSpinRow = (group, key, title, subtitle, mapping = {}) => {
+            const toSlider = mapping.toSlider ?? (percent => percent);
+            const fromSlider = mapping.fromSlider ?? (position => position);
+            const marks = mapping.marks ?? [25, 50, 75];
+            const markLabel = mapping.markLabel ?? (() => null);
+
             const adjustment = new Gtk.Adjustment({
                 lower: 0,
                 upper: 100,
                 step_increment: 1,
                 page_increment: 10,
-                value: clamp(Math.round(settings.get_double(key) * 100), 0, 100),
+                value: clamp(Math.round(toSlider(settings.get_double(key) * 100)), 0, 100),
             });
             const scale = new Gtk.Scale({adjustment, hexpand: true, round_digits: 0});
             scale.draw_value = false;
@@ -150,18 +156,19 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             row.add_suffix(scale);
             row.add_suffix(suffix);
 
-            for (const value of [25, 50, 75])
-                scale.add_mark(value, Gtk.PositionType.BOTTOM, null);
+            for (const mark of marks)
+                scale.add_mark(toSlider(mark), Gtk.PositionType.BOTTOM, markLabel(mark));
 
             let syncing = false;
             scale.connect('value-changed', () => {
                 if (syncing)
                     return;
 
-                const percent = clamp(Math.round(scale.get_value()), 0, 100);
-                if (scale.get_value() !== percent) {
+                const percent = clamp(Math.round(fromSlider(scale.get_value())), 0, 100);
+                const snapped = toSlider(percent);
+                if (Math.abs(scale.get_value() - snapped) > 1e-6) {
                     syncing = true;
-                    scale.set_value(percent);
+                    scale.set_value(snapped);
                     syncing = false;
                 }
 
@@ -171,11 +178,12 @@ export default class IslandBarPreferences extends ExtensionPreferences {
 
             const syncRow = () => {
                 const percent = clamp(Math.round(settings.get_double(key) * 100), 0, 100);
-                if (scale.get_value() === percent)
+                const position = toSlider(percent);
+                if (Math.abs(scale.get_value() - position) < 1e-6)
                     return;
 
                 syncing = true;
-                scale.set_value(percent);
+                scale.set_value(position);
                 syncing = false;
             };
             watch(key, syncRow);
@@ -378,12 +386,20 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             100
         );
 
-        // grain-amount is a double in [0, 1], shown as a whole percentage.
+        // grain-amount is a double in [0, 1], shown as a percentage on a
+        // logarithmic slider: most of the travel covers 0-5 %, where the noise
+        // change is clearly visible, while the top of the range stays coarse.
         const grainRow = addPercentSpinRow(
             blurGroup,
             'grain-amount',
             _('Grain amount'),
-            _('Amount of noise over the islands, in percent')
+            _('Amount of noise over the islands, in percent'),
+            {
+                toSlider: percent => 100 * (percent / 100) ** (1 / 3),
+                fromSlider: position => 100 * (position / 100) ** 3,
+                marks: [1, 5, 25, 100],
+                markLabel: mark => `${mark}%`,
+            }
         );
 
         const updateBlurRows = () => {
