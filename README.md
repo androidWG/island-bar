@@ -29,11 +29,11 @@ Enable it from Extensions, then open its preferences to adjust the look.
 ## Modes
 
 - **Islands** — one island per visible indicator. The gap between islands is set
-  by *Island gap*.
+  by *Island gap*; the indicators themselves move apart, so the island always
+  covers the indicator it backs.
 - **Connected islands** — one island per bar section (left, centre, right). The
   section is divided into one segment per indicator, separated by the *Connected
-  island gap*. Only the section's outer ends stay rounded, so the section reads as
-  one shape; set the gap to 0 and it fuses into a single continuous capsule.
+  island gap*. Setting the gap to 0 fuses the section into a single capsule.
 
 ## Settings
 
@@ -49,8 +49,8 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Grain amount | 10 % | Noise texture over the islands |
 | Indicator opacity | 100 % | Opacity of indicators with their own colour (recording/sharing); lower values let the blur show through |
 | Bar height | 36 px | Height of the bar content, before padding |
-| Island gap | 4 px | Space between islands in Islands mode |
-| Island inset | 3 px | Outer padding of each island (top, bottom and section ends) |
+| Island gap | 4 px | Space added between islands in Islands mode |
+| Island inset | 3 px | Padding between each island / indicator and the bar edges |
 | Connected island gap | 4 px | Space between indicators inside a connected island |
 | Opaque when maximized | on | Full-width opaque bar while a window is maximized |
 

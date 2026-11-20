@@ -379,7 +379,7 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             advancedGroup,
             'island-gap',
             _('Island gap'),
-            _('Space between islands'),
+            _('Space added between islands; the indicators move apart'),
             0,
             40
         );
@@ -387,7 +387,7 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             advancedGroup,
             'island-inset',
             _('Island inset'),
-            _('Space between the islands and the bar edges'),
+            _('Padding between the islands and the bar edges; the indicators shrink with it'),
             0,
             20
         );

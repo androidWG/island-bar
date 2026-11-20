@@ -93,36 +93,35 @@ counters); `notify::visible` on each box child; `monitors-changed` and
 `notify::geometry` on the primary monitor; `Main.overview` showing/hiding (fade-out to the
 stock bar); `Main.sessionMode` `updated`.
 
-Each capsule rect is derived from the transformed child allocation: the vertical inset is
-applied to the top/bottom of the bar content, the section's outer horizontal ends are expanded
-by `island-inset`, and interior edges are anchored at the midpoint between two adjacent
-indicators minus half the gap. Rects are clamped to the monitor rect (this fixes the right-edge
-overflow the spike showed) and skipped when the source is not visible or has zero size.
-Because interior edges come from the midpoints, `island-gap` is the visible seam width no
-matter what `island-inset` or the theme's indicator spacing is.
+Each capsule covers exactly one panel child allocation (or a whole section when the seam is
+zero). Spacing is produced by real layout margins on the section children, not by shrinking the
+capsule: `island-gap`/`connected-gap` become left/right margins (half per side, so the visible
+seam equals the setting) and `island-inset` becomes top/bottom margins plus the outer margins at
+a section's ends. The indicators therefore move and shrink with the settings, so a capsule can
+never end up smaller than the pill painted on top of it. A right-hand section keeps its outer
+edge pinned and pushes its indicators leftwards as the gap grows; the left section pushes
+rightwards; the centre section spreads symmetrically. Margins are only applied to visible
+children (a hidden indicator must not reserve space) and are reset on disable. Rects are clamped
+to the monitor rect and skipped when the source is not visible or has zero size. `bar-height`
+still sets the section height; the vertical inset is clamped so at least 16 px of content height
+survive.
 
 ### 3.3 Modes
 
 **Islands (default)** — one capsule per visible child of each section box. Children are the
 `St.Bin` wrappers in `_leftBox`/`_centerBox`/`_rightBox` (their child is a
-`PanelMenu.Button` or `PanelMenu.ButtonBox`). Gap between capsules = `island-gap`.
+`PanelMenu.Button` or `PanelMenu.ButtonBox`). Gap between capsules = `island-gap`. At 0 the
+children touch and the section is drawn as a single actor, so abutting capsules share one blur
+effect and one grain tile instead of showing a seam.
 
-**Connected** — one island per section box (left, centre, right). Its interior is divided into
-segments, one per indicator, separated by `connected-gap`:
-- `connected-gap = 0` → segments are flush (square inner corners), so the section reads as a
-  single fused capsule with rounded corners only on its outer ends (the Image 2 look);
-- `connected-gap > 0` → segments are separated by that many pixels, and the outer corners stay
-  rounded while the facing inner edges stay square, so the section still reads as one shape
-  with a slit in it (not as separate pills);
-- the gap is applied symmetrically: half on each side of a seam, so indicator widths and the
-  centred clock do not drift. Each seam is anchored at the midpoint between two adjacent
-  indicator allocations, so the configured gap is the visible seam width regardless of the
-  theme's inter-indicator spacing.
+**Connected** — `connected-gap` behaves the same way, applied inside a section:
+- `connected-gap = 0` → the section is a single fused capsule, one actor, rounded at its ends;
+- `connected-gap > 0` → one capsule per indicator with a real slit of that many pixels of
+  wallpaper between them.
 
-**Islands** — one island per visible indicator, all corners rounded, `island-gap` between
-islands. Unlike connected mode, the seam is measured between capsules, so `island-gap` and
-`island-inset` are independent. The difference between the two modes is exactly this: one
-island per section (rounded outer ends only) vs one island per indicator (all corners rounded).
+Both modes use the same margin pass and the same capsule factory; only the setting that feeds the
+margins differs. Islands vs connected is therefore a spacing/grouping difference, not a second
+code path.
 
 Both modes share the same pill factory; only the grouping of source actors differs, so the
 islands/connected toggle is a regroup + re-style, not a second code path.
@@ -272,8 +271,9 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `island-inset` | i | 3 | 0–20 | spin (Advanced) |
 | `connected-gap` | i | 4 | 0–40 | spin (Advanced) |
 
-`island-inset` is the inset of the island inside the bar's content height (the capsule does not
-touch the bar's edges); it is user-facing under Advanced, per review.
+`island-inset` pads the indicators themselves inside the bar (top, bottom and the outer ends of
+each section), so the capsule stays flush with the indicator it backs; it is user-facing under
+Advanced, per review.
 
 `padding-horizontal` is symmetric (reviewed): equal breathing room on both sides of a full-width
 bar, one slider.
