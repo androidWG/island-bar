@@ -89,6 +89,7 @@ export default class IslandBarExtension extends Extension {
 
             this._settings.connectChanged(BAR_KEYS, () => {
                 this._bar?.refresh();
+                this._maximized?.refresh();
                 this._frame?.queue();
             });
             this._settings.connectChanged(STYLE_KEYS, () => {
