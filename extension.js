@@ -15,6 +15,7 @@ import {Capsules} from './lib/capsules.js';
 import {loadBlur, BlurManager} from './lib/blur.js';
 import {Maximized} from './lib/maximized.js';
 import {Bms} from './lib/bms.js';
+import {OverviewGeometry} from './lib/overview-geometry.js';
 
 const STYLE_KEYS = [
     'background-color', 'background-opacity', 'blur-enabled', 'blur-size', 'blur-brightness',
@@ -38,6 +39,7 @@ export default class IslandBarExtension extends Extension {
         this._blur = null;
         this._maximized = null;
         this._bms = null;
+        this._overviewGeometry = null;
         this._theme = null;
         this._scaleId = 0;
         this._monitorsId = 0;
@@ -86,6 +88,9 @@ export default class IslandBarExtension extends Extension {
 
             this._bms = new Bms();
             this._bms.enable();
+
+            this._overviewGeometry = new OverviewGeometry();
+            this._overviewGeometry.enable();
 
             this._settings.connectChanged(BAR_KEYS, () => {
                 this._bar?.refresh();
@@ -164,6 +169,9 @@ export default class IslandBarExtension extends Extension {
         });
         this._overviewShowingId = 0;
         this._overviewHiddenId = 0;
+
+        safe('overview geometry', () => this._overviewGeometry?.destroy());
+        this._overviewGeometry = null;
 
         safe('bms', () => this._bms?.destroy());
         this._bms = null;

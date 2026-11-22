@@ -168,7 +168,10 @@ geometry sync, which is bounded and same-frame (below).
   `border: none` the shadow is dropped; and a highlight that stops at the padding box is what
   leaves the rim the capsule shows through.
 - In the overview the capsules are hidden and the stock bar shows, so all of the above overrides
-  are dropped and the theme's own look returns unchanged.
+  are dropped and the theme's own look returns unchanged. The overview wallpaper is extended over
+  the full monitor — its rounded clip and the HIDDEN-state workspace box are patched on the shell
+  prototypes and restored on disable — so the strip behind the transparent bar shows the desktop
+  instead of the overview backdrop.
 
 ### 3.5 Blur
 
