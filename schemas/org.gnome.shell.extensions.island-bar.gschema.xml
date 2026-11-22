@@ -90,6 +90,11 @@
     </key>
 
     <!-- Behaviour. -->
+    <key name="animations-enabled" type="b">
+      <default>true</default>
+      <summary>Animate transitions</summary>
+      <description>Fade the islands and their blur when entering or leaving the overview or a maximized state. Turn off to make those changes instant.</description>
+    </key>
     <key name="opaque-when-maximized" type="b">
       <default>true</default>
       <summary>Opaque when maximized</summary>

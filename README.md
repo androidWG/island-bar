@@ -49,6 +49,7 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Opaque when maximized | on | Full-width opaque bar while a window is maximized |
 | Keep padding while maximized | on | Keep the Layout padding while maximized instead of collapsing it (disables the animation below) |
 | Animate when maximizing | off | Ease the bar padding on maximize/restore so the indicators rise and lower instead of jumping |
+| Animate transitions | on | Fade the islands and their blur when entering or leaving the overview or a maximized state |
 
 All adjustments apply live; the preferences window has no Apply button.
 

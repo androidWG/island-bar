@@ -187,7 +187,9 @@ Rules:
 - Blur is **not** applied to `maxBar` (it is opaque by definition) — saves a full-width pass.
 - In the overview, capsules fade out and the **stock transparent top bar is restored**
   (default GNOME look, no islands, no blur); capsules fade back in when the overview closes.
-  This is the reviewed choice. Fade uses opacity only, so chrome tracking keeps ownership of
+  This is the reviewed choice. The tint fades through the capsule's `opacity`, and the blur
+  fades through its **radius** (0 disables the blur path), because `BACKGROUND` mode pins the
+  blur alpha to 255 and ignores the actor's paint opacity. Chrome tracking keeps ownership of
   `visible`.
 - Because a capsule samples the **stage** framebuffer (it is a sibling of `panelBox`, not a
   descendant of the panel), a window dragged under the bar is blurred live — BMS's "dynamic"
@@ -283,6 +285,7 @@ Schema `org.gnome.shell.extensions.island-bar`, path
 | `border-enabled` | b | false | — | switch |
 | `border-color` | s | `#ffffff` | — | colour picker (RGB only) |
 | `border-opacity` | d | 0.2 | 0.0–1.0 | slider |
+| `animations-enabled` | b | true | — | switch |
 | `opaque-when-maximized` | b | true | — | switch |
 | `padding-maximized` | b | true | — | switch (Advanced; keep the padding while maximized) |
 | `animate-maximized` | b | false | — | switch (Advanced; ease the padding on maximize) |

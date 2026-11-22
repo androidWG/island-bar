@@ -453,6 +453,18 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             20
         );
 
+        const animationsRow = new Adw.SwitchRow({
+            title: _('Animate transitions'),
+            subtitle: _('Fade the islands and their blur when entering or leaving the overview or a maximized state'),
+        });
+        advancedGroup.add(animationsRow);
+        settings.bind(
+            'animations-enabled',
+            animationsRow,
+            'active',
+            Gio.SettingsBindFlags.DEFAULT
+        );
+
         const opaqueRow = new Adw.SwitchRow({
             title: _('Opaque when maximized'),
             subtitle: _('Use a full-width opaque bar while a window is maximized'),
@@ -491,10 +503,12 @@ export default class IslandBarPreferences extends ExtensionPreferences {
 
         // Keeping the padding means there is no padding change to animate.
         const updateAnimateRow = () => {
-            animateRow.sensitive = !settings.get_boolean('padding-maximized');
+            animateRow.sensitive = !settings.get_boolean('padding-maximized') &&
+                settings.get_boolean('animations-enabled');
         };
         updateAnimateRow();
         watch('padding-maximized', updateAnimateRow);
+        watch('animations-enabled', updateAnimateRow);
 
         const bmsRow = new Adw.ActionRow({
             title: _('Blur my Shell'),
