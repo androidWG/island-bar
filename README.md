@@ -34,10 +34,10 @@ Enable it from Extensions, then open its preferences to adjust the look.
 | Horizontal padding | 12 px | Space on both screen sides (symmetric) |
 | Background colour | `#000000` | Base colour of the islands (RGB only) |
 | Opacity | 25 % | Opacity of the island background |
-| Blur behind the islands | on | Backdrop blur over the wallpaper and windows |
-| Blur size | 12 | Blur strength |
-| Blur brightness | 60 % | Brightness of the blurred backdrop; 100 % leaves it unchanged, lower values darken it |
-| Grain amount | 10 % | Noise texture over the islands, on a logarithmic slider |
+| Blur | Built-in | Off shows tinted islands without backdrop blur; Built-in uses Island Bar's own blur; Blur my Shell hands the look to that extension's Popups settings |
+| Blur size | 12 | Blur strength (Built-in only) |
+| Blur brightness | 60 % | Brightness of the blurred backdrop; 100 % leaves it unchanged, lower values darken it (Built-in only) |
+| Grain amount | 10 % | Noise texture over the islands, on a logarithmic slider (hidden in Blur my Shell mode) |
 | Indicator opacity | 100 % | Opacity of indicators with their own colour (recording/sharing); lower values let the blur show through |
 | Hide indicator ring | on | Fill the transparent border of coloured indicators so the island does not show through as a ring |
 | Border | off | Draw a 1px border around each island |
@@ -62,10 +62,23 @@ frame, which costs more with blur on).
 
 ## Blur my Shell
 
-Island Bar draws its own blurred islands, so while it is active it hides Blur my
-Shell's full-width panel blur actor and out-specifies its panel skin CSS, keeping
-the panel itself transparent. Popup, dash and overview blurs are left untouched.
-Nothing from Blur my Shell is imported and its settings are never modified.
+Blur can come from two places, chosen with the *Blur* switch in the preferences:
+
+- **Built-in** (default): Island Bar draws the blur itself. While it is active it
+  hides Blur my Shell's full-width panel blur actor and out-specifies its panel
+  skin CSS, keeping the panel itself transparent. Popup, dash and overview blurs
+  are left untouched.
+- **Blur my Shell**: the islands are added with the `bms-popup-blur-target` class
+  and painted entirely by Blur my Shell, using its *Popups* settings — pipeline,
+  blur radius, brightness, background, border and the fade. Island Bar's own tint,
+  border, grain, blur size and blur brightness are ignored and their rows are
+  hidden. While this mode is selected the blur and background only appear if Blur
+  my Shell is enabled and its *Popup* blur is on; otherwise the islands stay
+  transparent, and the preferences window says so.
+
+In both modes nothing from Blur my Shell is imported and its settings are never
+modified. Switching modes rebuilds the islands, because Blur my Shell only looks
+at a surface once, when it first appears.
 
 ## Notes
 

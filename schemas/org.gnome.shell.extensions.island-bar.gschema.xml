@@ -64,10 +64,15 @@
     </key>
 
     <!-- Blur. -->
-    <key name="blur-enabled" type="b">
-      <default>true</default>
-      <summary>Blur behind the islands</summary>
-      <description>Blurs the wallpaper and windows behind each island.</description>
+    <key name="blur-mode" type="s">
+      <default>'builtin'</default>
+      <choices>
+        <choice value="off"/>
+        <choice value="builtin"/>
+        <choice value="bms"/>
+      </choices>
+      <summary>Blur mode</summary>
+      <description>Whether the islands have no blur, use Island Bar's own blur, or are painted by Blur my Shell. Blur my Shell applies its Popups settings to the islands.</description>
     </key>
     <key name="blur-size" type="i">
       <default>12</default>

@@ -1,6 +1,7 @@
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {
@@ -8,7 +9,51 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const BMS_UUID = 'blur-my-shell@aunetx';
+
 const clamp = (value, lower, upper) => Math.min(upper, Math.max(lower, value));
+
+// Read-only view of Blur my Shell's Popup blur switch.
+function blurMyShellPopupSettings() {
+    try {
+        const shellSettings = Gio.Settings.new('org.gnome.shell');
+        const enabled = shellSettings.get_strv('enabled-extensions');
+        const disabled = shellSettings.get_strv('disabled-extensions');
+        const defaultList = shellSettings.get_default_value('enabled-extensions')
+            ?.deep_unpack() ?? [];
+        if (disabled.includes(BMS_UUID))
+            return null;
+        if (!enabled.includes(BMS_UUID) && !defaultList.includes(BMS_UUID))
+            return null;
+
+        const schemaDir = GLib.build_filenamev([
+            GLib.get_user_data_dir(), 'gnome-shell', 'extensions',
+            BMS_UUID, 'schemas',
+        ]);
+        const source = Gio.SettingsSchemaSource.new_from_directory(
+            schemaDir, Gio.SettingsSchemaSource.get_default(), false);
+        const schema = source.lookup(
+            'org.gnome.shell.extensions.blur-my-shell.popup', true);
+        if (!schema)
+            return null;
+
+        return new Gio.Settings({settings_schema: schema});
+    } catch {
+        return null;
+    }
+}
+
+// True when Blur my Shell is enabled and actually blurs popups, the only state
+// in which it paints the islands.
+function blurMyShellReady(popupSettings) {
+    if (!popupSettings)
+        return false;
+    try {
+        return popupSettings.get_boolean('blur');
+    } catch {
+        return false;
+    }
+}
 
 function parseColor(spec) {
     const rgba = new Gdk.RGBA();
@@ -380,13 +425,52 @@ export default class IslandBarPreferences extends ExtensionPreferences {
         updateBorderRows();
         watch('border-enabled', updateBorderRows);
 
-        // Blur: switch and dependent rows.
-        const blurSwitch = new Adw.SwitchRow({
-            title: _('Blur behind the islands'),
-            subtitle: _('Blurs the wallpaper and windows behind each island'),
+        // Blur: a three-way choice between no blur, Island Bar's own blur, and Blur my
+        // Shell's popup blur. The linked buttons mirror Blur my Shell's own
+        // BlurModeRow, with plain labels because its symbolic icons are private.
+        const blurModeRow = new Adw.ActionRow({
+            title: _('Blur'),
+            subtitle: _('Blur my Shell applies its Popups settings to the islands'),
         });
-        blurGroup.add(blurSwitch);
-        settings.bind('blur-enabled', blurSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
+        const modeBox = new Gtk.Box({valign: Gtk.Align.CENTER});
+        modeBox.add_css_class('linked');
+
+        const modeButtons = new Map();
+        let modeGroup = null;
+        for (const [value, label] of [
+            ['off', _('Off')],
+            ['builtin', _('Built-in')],
+            ['bms', _('Blur my Shell')],
+        ]) {
+            const button = new Gtk.ToggleButton({label});
+            if (modeGroup)
+                button.set_group(modeGroup);
+            else
+                modeGroup = button;
+            modeButtons.set(value, button);
+            modeBox.append(button);
+        }
+
+        const currentMode = () => {
+            const mode = settings.get_string('blur-mode');
+            return mode === 'off' || mode === 'bms' ? mode : 'builtin';
+        };
+        const selectMode = mode => {
+            const button = modeButtons.get(mode);
+            if (button && !button.active)
+                button.active = true;
+        };
+
+        for (const [value, button] of modeButtons) {
+            button.connect('toggled', () => {
+                if (button.active && currentMode() !== value)
+                    settings.set_string('blur-mode', value);
+            });
+        }
+        selectMode(currentMode());
+
+        blurModeRow.add_suffix(modeBox);
+        blurGroup.add(blurModeRow);
 
         const blurSizeRow = addIntSpinRow(
             blurGroup,
@@ -419,13 +503,65 @@ export default class IslandBarPreferences extends ExtensionPreferences {
             }
         );
 
+        // Replaces the sliders in Blur my Shell mode.
+        const bmsNoteRow = new Adw.ActionRow({
+            title: _('Look set by Blur my Shell'),
+            subtitle: _('Blur pipeline, strength and border come from its Popups settings; colour and opacity still paint the maximized bar'),
+        });
+
+        // Blur my Shell only paints the islands while it is enabled and its Popup
+        // blur is on; until then the islands are deliberately transparent.
+        const bmsWarningRow = new Adw.ActionRow({
+            title: _('Blur my Shell is not blurring'),
+            subtitle: _('Enable it and turn on its Popup blur; the islands stay transparent until then'),
+        });
+        bmsWarningRow.add_prefix(new Gtk.Image({icon_name: 'dialog-warning-symbolic'}));
+
+        blurGroup.add(bmsNoteRow);
+        blurGroup.add(bmsWarningRow);
+
+        let bmsPopup = blurMyShellPopupSettings();
+
         const updateBlurRows = () => {
-            const enabled = settings.get_boolean('blur-enabled');
-            for (const row of [blurSizeRow, blurBrightnessRow, grainRow])
-                row.sensitive = enabled;
+            const mode = currentMode();
+            selectMode(mode);
+
+            const builtin = mode === 'builtin';
+            const bms = mode === 'bms';
+
+            blurModeRow.subtitle = bms
+                ? _('Look set by Blur my Shell, using its Popup blur')
+                : builtin
+                    ? _('Backdrop blur drawn by Island Bar')
+                    : _('No backdrop blur; the islands keep their tint');
+
+            blurSizeRow.visible = !bms;
+            blurBrightnessRow.visible = !bms;
+            grainRow.visible = !bms;
+            bmsNoteRow.visible = bms;
+
+            // "Off" keeps the islands tinted but leaves the sliders inert.
+            blurSizeRow.sensitive = builtin;
+            blurBrightnessRow.sensitive = builtin;
+            grainRow.sensitive = builtin;
+
+            // Blur my Shell paints border and grain itself, and hides them behind
+            // its own background rules.
+            borderSwitch.visible = !bms;
+            borderColorRow.visible = !bms;
+            borderOpacityRow.visible = !bms;
+
+            bmsWarningRow.visible = bms && !blurMyShellReady(bmsPopup);
         };
         updateBlurRows();
-        watch('blur-enabled', updateBlurRows);
+        watch('blur-mode', updateBlurRows);
+
+        // Re-read the Blur my Shell switch whenever the page is shown again; the
+        // extension may have been enabled or its setting changed in between.
+        page.connect('map', () => {
+            bmsPopup = blurMyShellPopupSettings();
+            updateBlurRows();
+        });
 
         // Advanced: height and island spacing.
         addIntSpinRow(
@@ -502,17 +638,16 @@ export default class IslandBarPreferences extends ExtensionPreferences {
         );
 
         // Keeping the padding means there is no padding change to animate.
+        // Deliberately independent of the overview/maximize fade toggle.
         const updateAnimateRow = () => {
-            animateRow.sensitive = !settings.get_boolean('padding-maximized') &&
-                settings.get_boolean('animations-enabled');
+            animateRow.sensitive = !settings.get_boolean('padding-maximized');
         };
         updateAnimateRow();
         watch('padding-maximized', updateAnimateRow);
-        watch('animations-enabled', updateAnimateRow);
 
         const bmsRow = new Adw.ActionRow({
             title: _('Blur my Shell'),
-            subtitle: _("Island Bar hides Blur my Shell's full-width panel blur while it is active; popup, dash and overview blurs are untouched."),
+            subtitle: _("With Built-in blur, Island Bar hides Blur my Shell's full-width panel blur; popup, dash and overview blurs are untouched. With Blur my Shell blur, the islands opt into its Popup blur instead."),
             activatable: false,
         });
         advancedGroup.add(bmsRow);

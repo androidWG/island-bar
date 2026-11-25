@@ -18,7 +18,7 @@ import {Bms} from './lib/bms.js';
 import {OverviewGeometry} from './lib/overview-geometry.js';
 
 const STYLE_KEYS = [
-    'background-color', 'background-opacity', 'blur-enabled', 'blur-size', 'blur-brightness',
+    'background-color', 'background-opacity', 'blur-size', 'blur-brightness',
     'grain-amount', 'island-gap', 'island-inset', 'border-enabled', 'border-color', 'border-opacity',
 ];
 const BAR_KEYS = [
@@ -101,6 +101,14 @@ export default class IslandBarExtension extends Extension {
                 this._appearance?.invalidate();
                 this._maximized?.refresh();
                 this._frame?.queue();
+            });
+
+            // A mode switch rebuilds the capsule pool: Blur my Shell only looks
+            // at a surface once, so the opt-in class must be on the actor before
+            // it first joins Main.uiGroup. The capsules then restyle themselves.
+            this._settings.connectChanged(['blur-mode'], () => {
+                this._appearance?.invalidate();
+                this._capsules?.reload();
             });
             this._settings.connectChanged(['opaque-when-maximized'],
                 () => this._maximized?.refresh());
