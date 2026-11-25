@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "allowJs": true,
+    "checkJs": false,
+
+    "strict": true,
+    "skipLibCheck": true,
+
+    "outDir": "dist",
+    "rootDir": ".",
+    "types": [
+      "@girs/gjs",
+      "@girs/gnome-shell/ambient",
+      "@girs/gnome-shell/extensions/ambient",
+      "@girs/adw-1",
+      "@girs/gtk-4.0",
+      "@girs/gdk-4.0",
+      "@girs/gdkpixbuf-2.0"
+    ]
+  },
+  "include": [
+    "*.ts",
+    "*.js",
+    "lib/**/*"
+  ],
+  "exclude": ["node_modules", "dist", "build"]
+}

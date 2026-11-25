@@ -8,13 +8,17 @@
     "lib": "lib"
   },
   "scripts": {
+    "compile": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
-    "@girs/gnome-shell": "^51.0.1"
+    "@girs/gnome-shell": "^50.0.4",
+    "typescript": "^7.0.2"
   }
 }
