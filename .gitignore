@@ -1,14 +1,13 @@
-# build output
 build/
 run/
 *.zip
 schemas/gschemas.compiled
 
-# runtime
 *.pid
 
-# editor / tooling caches
 .slim/deepwork/
 .ntk/
 __pycache__/
 *.pyc
+
+node_modules/
